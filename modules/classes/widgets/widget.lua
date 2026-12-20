@@ -15,8 +15,10 @@ function modules.classes.widgets.widget:create(id, player, type)
     function widget:update()
         if self.playerId then
             local player = modules.services.player:getPlayer(self.playerId)
-            self:_destroy(player)
-            self:_update(player)
+            if player and player.inGame then
+                self:_destroy(player)
+                self:_update(player)
+            end
         else
             for _, player in pairs(modules.services.player:getOnlinePlayers()) do
                 self:_destroy(player)

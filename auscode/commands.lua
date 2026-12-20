@@ -721,9 +721,7 @@ function auscode.commands:_createCommands()
     end))
 
     self:add(modules.services.command:create("test", {}, {"owner"}, "\n \\ Test Command", function (player, full_message, command, args, hasPerm)
-        modules.services.object:connectOnLoad(63, function(object)
-            object:despawn()
-        end)
+        modules.libraries.chat:announce("[Command] Test", modules.libraries.table:tostring(modules.services.ui.widgets), player.peerId)
     end))
 
     self.onCommandCreation:fire()

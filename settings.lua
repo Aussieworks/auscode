@@ -43,6 +43,7 @@ local settings = {
     auscodePlayerPVPEffects = {value = true, default = true}, -- If player pvp effects should be enabled
     auscodePlayerDespawnDroppedItems = {value = true, default = true}, -- If dropped items should despawn
     auscodePlayerDroppedItemDespawnTime = {value = 10, default = 20}, -- Time in seconds for dropped items to despawn
+    auscodePlayerUiUpdateFrequency = {value = 10, default = 10}, -- Frequency in ticks for updating player UI
     auscodePlayerMapObjects = {value = true, default = true}, -- If custom player map objects should be created
     auscodePlayerPlaytime = {value = true, default = true}, -- If player playtime should be tracked
     -- Vehicle settings

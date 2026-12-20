@@ -23,6 +23,8 @@ function auscode.player:_init(safeMode)
 
     self.playerPermissionsTag = modules.libraries.settings:getValue("auscodePlayerPermissionsTag", true, {})
 
+    self.playerUiUpdateFrequency = modules.libraries.settings:getValue("auscodePlayerUiUpdateFrequency", true, 10)
+
     self.playerMapObjects = modules.libraries.settings:getValue("auscodePlayerMapObjects", true, true)
 
     self.playerPlaytime = modules.libraries.settings:getValue("auscodePlayerPlaytime", true, true)
@@ -55,9 +57,8 @@ function auscode.player:_start(safeMode)
         self:toggleUI(player, self.playerDefaultStates.ui)
         modules.libraries.chat:announce("[Player] Join", string.format("%s (%s) has joined the server.", player.name, player.peerId))
 
-        local widget = modules.services.ui:createPopupScreen("Loading", -0.9, 0.77, true, player, "playerUi")
-        widget:_remove(player)
-        widget:update()
+        self:_verifyUi(player)
+
         self:toggleUI(player, self.playerDefaultStates.ui)
 
         self:giveDefaultItems(player)
@@ -66,24 +67,7 @@ function auscode.player:_start(safeMode)
     self.onLoadConnection = modules.services.player.onLoad:connect(function(player)
         player:setAuth(self.playerAutoAuth)
 
-        local widgets = modules.services.ui:getPlayersWidgets(player)
-
-        for _, widget in pairs(widgets) do
-            if widget.type == "popupScreen" and widget.name == "playerUi" then
-                modules.services.ui:removeWidget(widget.id)
-            end
-        end
-
-        local widget = modules.services.ui:createPopupScreen("Loading", -0.9, 0.77, true, player, "playerUi")
-        widget:_remove(player)
-        widget:update()
-
-        if self.playerMapObjects and #modules.services.ui:getWidgetsByName("playerMapObject"..player.peerId) == 0 then
-            local tracker = modules.services.tracker:create(player, 1, false)
-            local pos = tracker:getPos()
-            local x,y,z = matrix.position(pos)
-            modules.services.ui:createMapObject(string.format("%s (%s)",player.name, player.peerId), nil, modules.classes.widgets.color:create(0,255,0), 0, 1, x, z, nil, nil, nil, "playerMapObject"..player.peerId)
-        end
+        self:_verifyUi(player)
 
         self:toggleUI(player, self.playerDefaultStates.ui)
 
@@ -161,7 +145,7 @@ function auscode.player:_start(safeMode)
     end, true, false)
 
     -- player ui task
-    self.playerUITask = modules.services.task:create(10, function(task)
+    self.playerUITask = modules.services.task:create(self.playerUiUpdateFrequency, function(task)
         local players = modules.services.player:getOnlinePlayers()
         for _, player in pairs(players) do
             local widgets = modules.services.ui:getPlayersWidgets(player)
