@@ -34,9 +34,9 @@ function modules.services.object:startService()
         self.loadedObjectIndex[object_id] = true -- add the object to the loaded index
 
         local object = self.objects[object_id]
-        local objectData, worked = server.getObjectData(object_id)
+        local objectData = server.getObjectData(object_id)
 
-        if not worked then
+        if not objectData then
             modules.libraries.logging:debug("services.object", "Failed to get object data for object id: %s", object_id)
             return
         end
@@ -57,9 +57,9 @@ function modules.services.object:startService()
         end
 
         local object = self.objects[object_id]
-        local objectData, worked = server.getObjectData(object_id)
+        local objectData = server.getObjectData(object_id)
 
-        if not worked then
+        if not objectData then
             modules.libraries.logging:debug("services.object", "Failed to get object data for object id: %s", object_id)
             return
         end
